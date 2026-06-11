@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivGoL - Civilization Survival Simulator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ChartJS via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css?v=1.0.1">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Top Navigation Bar -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-globe-americas logo-icon"></i>
+                <div class="title-sub">
+                    <h1>CivGoL</h1>
+                    <span>Civilization Longevity Simulator v1.0</span>
+                </div>
+            </div>
+            
+            <div class="preset-control">
+                <label for="scenario-preset"><i class="fa-solid fa-sliders"></i> Scenario:</label>
+                <select id="scenario-preset">
+                    <option value="balanced" selected>Standard Path (Balanced)</option>
+                    <option value="fossil-rush">Fossil Fuel Rush (High Risk)</option>
+                    <option value="pandemic-plague">Pandemic Apocalypse</option>
+                    <option value="techno-utopia">Space Age Techno-Utopia</option>
+                    <option value="resource-starving">Resource Scarcity</option>
+                </select>
+            </div>
+
+            <div class="simulation-controls">
+                <button id="btn-play-pause" class="btn btn-primary" title="Start/Pause Simulation">
+                    <i class="fa-solid fa-play"></i> <span class="btn-text">Start</span>
+                </button>
+                <button id="btn-step" class="btn btn-secondary" title="Simulate 1 Year">
+                    <i class="fa-solid fa-forward-step"></i> <span class="btn-text">Step</span>
+                </button>
+                <button id="btn-speed" class="btn btn-secondary" title="Change Sim Speed">
+                    <i class="fa-solid fa-gauge-high"></i> Speed: <span id="speed-label">Normal</span>
+                </button>
+                <button id="btn-reset" class="btn btn-danger" title="Reset Simulation">
+                    <i class="fa-solid fa-rotate-left"></i> <span class="btn-text">Reset</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Dashboard -->
+        <main class="dashboard-grid">
+            <!-- Left Panel: Policies & Sliders -->
+            <section class="panel panel-left" aria-labelledby="policy-header">
+                <h2 id="policy-header" class="panel-title"><i class="fa-solid fa-goverment"></i> Policy Control Center</h2>
+                
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label for="energy-policy">Energy Resource Transition</label>
+                        <span id="energy-policy-val" class="val-badge green">Green (100%)</span>
+                    </div>
+                    <input type="range" id="energy-policy" min="0" max="100" value="50" class="custom-slider">
+                    <div class="slider-labels">
+                        <span>Fossil Fuels (Fast Tech, High CO2)</span>
+                        <span>Renewables (Slow Tech, Zero CO2)</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 class="sub-section-title">Tech R&D Allocations (Normalized)</h3>
+                    
+                    <div class="rd-slider-item">
+                        <div class="control-label-row">
+                            <label for="rd-green"><i class="fa-solid fa-leaf text-green"></i> Green Energy R&D</label>
+                            <span id="rd-green-val" class="val-badge">25%</span>
+                        </div>
+                        <input type="range" id="rd-green" min="0" max="100" value="25" class="custom-slider rd-slider">
+                    </div>
+
+                    <div class="rd-slider-item">
+                        <div class="control-label-row">
+                            <label for="rd-medical"><i class="fa-solid fa-heart-pulse text-red"></i> Biosecurity & Medicine</label>
+                            <span id="rd-medical-val" class="val-badge">25%</span>
+                        </div>
+                        <input type="range" id="rd-medical" min="0" max="100" value="25" class="custom-slider rd-slider">
+                    </div>
+
+                    <div class="rd-slider-item">
+                        <div class="control-label-row">
+                            <label for="rd-space"><i class="fa-solid fa-rocket text-cyan"></i> Space Colonization</label>
+                            <span id="rd-space-val" class="val-badge">25%</span>
+                        </div>
+                        <input type="range" id="rd-space" min="0" max="100" value="25" class="custom-slider rd-slider">
+                    </div>
+
+                    <div class="rd-slider-item">
+                        <div class="control-label-row">
+                            <label for="rd-diplomacy"><i class="fa-solid fa-handshake text-yellow"></i> Global Cooperation</label>
+                            <span id="rd-diplomacy-val" class="val-badge">25%</span>
+                        </div>
+                        <input type="range" id="rd-diplomacy" min="0" max="100" value="25" class="custom-slider rd-slider">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label for="welfare-spending">Social Safety & Healthcare</label>
+                        <span id="welfare-spending-val" class="val-badge text-green">Medium (30%)</span>
+                    </div>
+                    <input type="range" id="welfare-spending" min="10" max="80" value="30" class="custom-slider">
+                    <p class="control-description">High spending boosts pandemic recovery and reduces war tension, but slightly drains annual tech generation rate.</p>
+                </div>
+
+                <div class="control-group">
+                    <div class="control-label-row">
+                        <label for="security-policy">Defense vs. Diplomacy</label>
+                        <span id="security-policy-val" class="val-badge">Balanced</span>
+                    </div>
+                    <input type="range" id="security-policy" min="0" max="100" value="50" class="custom-slider">
+                    <div class="slider-labels">
+                        <span>Military Focus (Defensive)</span>
+                        <span>Diplomatic Ties (Prevention)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel: Grid Visualization & Drawing -->
+            <section class="panel panel-center" aria-labelledby="grid-header">
+                <div class="panel-header-tabs">
+                    <h2 id="grid-header" class="panel-title-inline">Civ Map</h2>
+                    <div class="tab-buttons">
+                        <button id="tab-earth" class="tab-btn active"><i class="fa-solid fa-earth-americas"></i> Earth Grid</button>
+                        <button id="tab-space" class="tab-btn" disabled><i class="fa-solid fa-rocket"></i> Space Grid <span class="lock-icon"><i class="fa-solid fa-lock"></i></span></button>
+                    </div>
+                </div>
+
+                <!-- Canvas and Draw Controls -->
+                <div class="canvas-wrapper">
+                    <div class="grid-layer-container">
+                        <canvas id="sim-canvas"></canvas>
+                    </div>
+                    
+                    <div class="grid-controls">
+                        <div class="tool-group">
+                            <span class="tool-label">Brush:</span>
+                            <button id="tool-rural" class="tool-btn active" title="Draw Agricultural Cells"><i class="fa-solid fa-wheat-awn"></i> Rural</button>
+                            <button id="tool-urban" class="tool-btn" title="Draw High-Density Cities"><i class="fa-solid fa-building"></i> Urban</button>
+                            <button id="tool-infected" class="tool-btn" title="Inject Bio-Infection"><i class="fa-solid fa-biohazard"></i> Infect</button>
+                            <button id="tool-erase" class="tool-btn" title="Erase Cell"><i class="fa-solid fa-eraser"></i> Erase</button>
+                        </div>
+                        
+                        <div class="preset-patterns">
+                            <span class="tool-label">Brush Pattern:</span>
+                            <button id="pat-dot" class="tool-btn active" title="Single cell">Single</button>
+                            <button id="pat-glider" class="tool-btn" title="Pioneer Migrator (Glider)"><i class="fa-solid fa-chevron-right"></i> Glider</button>
+                            <button id="pat-pulsar" class="tool-btn" title="Metropolitan Hub (Pulsar)"><i class="fa-solid fa-circle-notch"></i> City Hub</button>
+                            <button id="pat-clear" class="btn btn-danger btn-sm" title="Clear Grid Content"><i class="fa-solid fa-trash-can"></i> Clear Grid</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Threat Monitor, Logs & Disaster Control -->
+            <section class="panel panel-right" aria-labelledby="threat-header">
+                <h2 id="threat-header" class="panel-title"><i class="fa-solid fa-triangle-exclamation"></i> Crisis Command Centre</h2>
+                
+                <!-- Risk Gauges -->
+                <div class="risk-monitors">
+                    <div class="risk-card">
+                        <div class="risk-meta">
+                            <span>Climate Anomaly</span>
+                            <span id="temp-indicator" class="risk-val font-mono">0.00 °C</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="climate-progress" class="progress-bar green" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-card">
+                        <div class="risk-meta">
+                            <span>Pandemic Hazard</span>
+                            <span id="pandemic-indicator" class="risk-val font-mono">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="pandemic-progress" class="progress-bar blue" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="risk-card">
+                        <div class="risk-meta">
+                            <span>War Tension</span>
+                            <span id="war-indicator" class="risk-val font-mono">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div id="war-progress" class="progress-bar yellow" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Disaster Room -->
+                <div class="disaster-room">
+                    <h3 class="sub-section-title">Manual Disaster Injector</h3>
+                    <div class="disaster-buttons">
+                        <button id="disaster-war" class="btn btn-danger btn-sm" title="Trigger Nuclear War"><i class="fa-solid fa-radiation"></i> Nuclear Strike</button>
+                        <button id="disaster-plague" class="btn btn-danger btn-sm" title="Release Lethal Pathogen"><i class="fa-solid fa-virus-covid"></i> Super Pandemic</button>
+                        <button id="disaster-asteroid" class="btn btn-danger btn-sm" title="Asteroid Collision Event"><i class="fa-solid fa-meteor"></i> Meteor Strike</button>
+                        <button id="disaster-solar" class="btn btn-danger btn-sm" title="Coronal Mass Ejection"><i class="fa-solid fa-sun"></i> Solar Flare</button>
+                    </div>
+                </div>
+
+                <!-- Event Terminal -->
+                <div class="event-terminal-container">
+                    <h3 class="sub-section-title">Decadal Event Chronicle</h3>
+                    <div id="event-log" class="event-terminal">
+                        <div class="log-line system-msg">[SYSTEM INITIATED] Model loaded. Adjust policy sliders and click 'Start' to begin.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Stats Counter Dashboard Row -->
+        <section class="stats-row" aria-label="Global Statistics">
+            <div class="stat-card border-green">
+                <div class="stat-title">Earth Population</div>
+                <div id="stat-earth-pop" class="stat-val text-green font-mono">8.00 B</div>
+                <div class="stat-delta text-green"><i class="fa-solid fa-arrows-up-to-line"></i> Grid active density</div>
+            </div>
+            
+            <div class="stat-card border-blue">
+                <div class="stat-title">Global Reserves</div>
+                <div id="stat-resources" class="stat-val text-blue font-mono">100.0%</div>
+                <div id="stat-resources-delta" class="stat-delta text-blue"><i class="fa-solid fa-arrow-trend-down"></i> -0.2%/yr</div>
+            </div>
+
+            <div class="stat-card border-cyan">
+                <div class="stat-title">Space Colonies</div>
+                <div id="stat-space-pop" class="stat-val text-cyan font-mono">0.00 M</div>
+                <div id="space-status-txt" class="stat-delta text-grey">Off-world lock</div>
+            </div>
+
+            <div class="stat-card border-purple">
+                <div class="stat-title">Scientific Tech</div>
+                <div id="stat-tech" class="stat-val text-purple font-mono">0.00</div>
+                <div id="tech-speed" class="stat-delta text-purple">+1.0/yr (Rural/Urban generated)</div>
+            </div>
+
+            <div class="stat-card border-yellow">
+                <div class="stat-title">Survival Rating</div>
+                <div id="stat-survival" class="stat-val text-yellow font-mono">98%</div>
+                <div id="sim-year" class="stat-delta text-yellow font-mono">Year 0 / 1000</div>
+            </div>
+        </section>
+
+        <!-- Bottom Row: Historical Graphs -->
+        <footer class="charts-section">
+            <div class="panel-header-inline">
+                <h2><i class="fa-solid fa-chart-line"></i> Historical Progression Curves</h2>
+            </div>
+            <div class="charts-container">
+                <div class="chart-canvas-box">
+                    <canvas id="chart-population-resources"></canvas>
+                </div>
+                <div class="chart-canvas-box">
+                    <canvas id="chart-tech-climate"></canvas>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Overlay modal for Victory/Defeat screen -->
+    <div id="game-overlay" class="overlay hidden">
+        <div class="modal-card">
+            <h2 id="overlay-title">CIVILIZATION SURVIVAL SUMMARY</h2>
+            <div class="overlay-details">
+                <p id="overlay-desc"></p>
+                <div class="summary-stats">
+                    <div class="summ-item">
+                        <span class="summ-lbl">Years Survived:</span>
+                        <span id="summ-years" class="summ-val font-mono">0</span>
+                    </div>
+                    <div class="summ-item">
+                        <span class="summ-lbl">Peak Population:</span>
+                        <span id="summ-peak-pop" class="summ-val font-mono">0 B</span>
+                    </div>
+                    <div class="summ-item">
+                        <span class="summ-lbl">Space Colonies Pop:</span>
+                        <span id="summ-space" class="summ-val font-mono">0 M</span>
+                    </div>
+                    <div class="summ-item">
+                        <span class="summ-lbl">Final Tech Level:</span>
+                        <span id="summ-tech" class="summ-val font-mono">0</span>
+                    </div>
+                </div>
+            </div>
+            <button id="overlay-restart-btn" class="btn btn-primary"><i class="fa-solid fa-rotate-left"></i> Launch New Epoch</button>
+        </div>
+    </div>
+
+    <script src="app.js?v=1.0.1"></script>
+</body>
+</html>
